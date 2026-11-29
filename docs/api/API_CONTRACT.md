@@ -404,6 +404,67 @@ Isi PDF: ringkasan balita aktif, jumlah pengukuran dan peringatan dalam periode,
 
 ---
 
+## 6. Menu (`menus`)
+
+### 6.1 Rekomendasi menu
+
+`GET /api/v1/menus/recommendations?child_id=:id&budget=:budget`
+
+- Akses: semua user login.
+- `budget` opsional (rupiah per porsi).
+- Response: data rekomendasi menu sesuai usia balita, alergi, anggaran, dan ketersediaan bahan. Menu nonaktif tidak direkomendasikan.
+
+### 6.2 Daftar menu kelola
+
+`GET /api/v1/menus`
+
+- Akses: `koordinator` saja.
+- Response 200: array menu, termasuk nonaktif, lengkap bahan.
+
+### 6.3 Tambah menu
+
+`POST /api/v1/menus`
+
+- Akses: `koordinator` saja.
+- Body:
+
+```json
+{
+  "name": "Bubur Nasi Ayam Wortel",
+  "age_group": "6-8_bulan",
+  "serving_info": "1 porsi, sekitar 125 ml",
+  "status": "aktif",
+  "ingredients": [
+    { "food_item_id": 1, "quantity": 20, "unit": "g" }
+  ]
+}
+```
+
+- `age_group`: `6-8_bulan`, `9-11_bulan`, `12-23_bulan`, `24-59_bulan`.
+- `status`: `aktif` atau `nonaktif`.
+- `ingredients` minimal 1, `food_item_id` harus ada di `food_items`, `quantity > 0`.
+- Response 201: objek menu baru.
+
+### 6.4 Ubah menu
+
+`PATCH /api/v1/menus/:id`
+
+- Akses: `koordinator` saja.
+- Body: sama seperti tambah menu; daftar bahan menggantikan bahan lama.
+- Response 200: objek menu terbaru. 404 bila menu tidak ditemukan.
+
+### 6.5 Menu khusus per balita (override)
+
+- `GET /api/v1/menus/children/:childId` — daftar menu khusus & exclusion balita (koordinator).
+- `POST /api/v1/menus/children/:childId` — buat menu khusus/salinan untuk balita (koordinator). Body seperti tambah menu + `source_menu_id` opsional.
+- `PATCH /api/v1/menus/children/:childId/:menuId` — ubah menu khusus balita (koordinator).
+- `POST /api/v1/menus/children/:childId/exclusions` — sembunyikan menu global untuk balita (koordinator), body `{ "menu_id": number }`.
+- `DELETE /api/v1/menus/children/:childId/exclusions/:menuId` — tampilkan kembali menu global untuk balita (koordinator).
+
+Aturan: override hanya berlaku untuk balita target; template global Kelola Menu tidak berubah. Rekomendasi menggabungkan menu global aktif sesuai usia + menu khusus balita aktif, lalu mengeluarkan menu global yang di-exclude atau sudah di-override oleh `source_menu_id`.
+
+---
+
 ## Catatan untuk frontend
 
 - Body response selalu dibungkus `{ success, message, data, meta? }`. Service di frontend mengembalikan `res.data` dari axios, yaitu **seluruh body ini**, jadi komponen membaca `response.data` untuk isinya dan `response.meta` untuk paginasi. File mock juga harus memakai pembungkus yang sama.

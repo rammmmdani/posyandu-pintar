@@ -16,6 +16,7 @@ import ChildPickerPage from "./features/children/ChildPickerPage";
 import MeasurementFormPage from "./features/measurements/MeasurementFormPage";
 
 import MenuRecommendationPage from './features/menus/MenuRecommendationPage';
+import MenuManagementPage from './features/menus/MenuManagementPage';
 
 // Halaman peringatan
 import AlertsPage from "./features/alerts/AlertsPage";
@@ -97,18 +98,19 @@ export default function App() {
           />
           <Route path="menu/:id" element={<MenuRecommendationPage />} />
 
-          {/* Khusus Koordinator */}
-          <Route element={<ProtectedRoute roles={["koordinator"]} />}>
-            <Route path="dashboard" element={<DashboardPage />} />
+            {/* Khusus Koordinator */}
+            <Route element={<ProtectedRoute roles={["koordinator"]} />}>
+              <Route path="dashboard" element={<DashboardPage />} />
 
-            <Route path="laporan" element={<ReportsPage />} />
+              <Route path="laporan" element={<ReportsPage />} />
 
-            {/* Harga Pangan */}
-            <Route path="harga" element={<FoodPricesPage />} />
+              {/* Harga Pangan */}
+              <Route path="harga" element={<FoodPricesPage />} />
+              <Route path="kelola-menu" element={<MenuManagementPage />} />
 
-            {/* Pengaturan Akun */}
-            <Route path="pengaturan" element={<AccountsPage />} />
-          </Route>
+              {/* Pengaturan Akun */}
+              <Route path="pengaturan" element={<AccountsPage />} />
+            </Route>
         </Route>
       </Route>
 

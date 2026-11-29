@@ -9,6 +9,7 @@ import {
   FileText,
   Settings,
   X,
+  ChefHat,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { /* ...yang sudah ada, */ Coins } from "lucide-react";
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { to: "/grafik", label: "Grafik Pertumbuhan", icon: TrendingUp },
   { to: "/peringatan", label: "Peringatan dan Tindak Lanjut", icon: BellRing },
   { to: "/menu", label: "Rekomendasi Menu", icon: UtensilsCrossed },
+  { to: "/kelola-menu", label: "Kelola Menu", icon: ChefHat, roles: ["koordinator"] },
   { to: "/laporan", label: "Laporan", icon: FileText, roles: ["koordinator"] },
   { to: "/harga", label: "Harga Bahan", icon: Coins, roles: ["koordinator"] },
   {

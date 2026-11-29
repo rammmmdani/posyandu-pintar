@@ -55,9 +55,9 @@ after(() => pool.end());
 const PROTECTED = [
   ['GET', '/auth/me'], ['GET', '/children'], ['GET', '/children/1'], ['GET', '/children/1/measurements'],
   ['GET', '/children/1/growth'], ['GET', '/children/1/allergies'], ['GET', '/measurements/1'], ['GET', '/alerts'],
-  ['GET', '/alerts/1'], ['GET', '/notifications'], ['GET', '/food-items'], ['GET', '/menus/recommendations?child_id=1'],
-  ['GET', '/dashboard/summary'], ['GET', '/reports'], ['GET', '/users'], ['POST', '/children'], ['POST', '/reports'], ['POST', '/users'],
-  ['DELETE', '/children/1'], ['PATCH', '/children/1/restore'],
+  ['GET', '/alerts/1'], ['GET', '/notifications'], ['GET', '/food-items'],   ['GET', '/menus'], ['GET', '/menus/recommendations?child_id=1'], ['GET', '/menus/children/1'],
+  ['GET', '/dashboard/summary'], ['GET', '/reports'], ['GET', '/users'], ['POST', '/children'], ['POST', '/reports'], ['POST', '/users'], ['POST', '/menus'],
+  ['DELETE', '/children/1'], ['PATCH', '/children/1/restore'], ['PATCH', '/menus/1'], ['POST', '/menus/children/1'], ['PATCH', '/menus/children/1/1'], ['POST', '/menus/children/1/exclusions'], ['DELETE', '/menus/children/1/exclusions/1'],
 ];
 
 test('semua endpoint terlindungi menolak permintaan tanpa token', async () => {
@@ -81,6 +81,14 @@ const KOORDINATOR_ONLY = [
   ['GET', '/reports'],
   ['POST', '/reports', { report_type: 'bulanan', month: '2026-11' }],
   ['GET', '/reports/1/download'],
+  ['GET', '/menus'],
+  ['POST', '/menus', { name: 'Menu Uji', age_group: '6-8_bulan', serving_info: '1 porsi', status: 'aktif', ingredients: [{ food_item_id: 1, quantity: 10, unit: 'g' }] }],
+  ['PATCH', '/menus/1', { name: 'Menu Uji', age_group: '6-8_bulan', serving_info: '1 porsi', status: 'aktif', ingredients: [{ food_item_id: 1, quantity: 10, unit: 'g' }] }],
+  ['GET', '/menus/children/1'],
+  ['POST', '/menus/children/1', { name: 'Menu Khusus', age_group: '6-8_bulan', serving_info: '1 porsi', status: 'aktif', source_menu_id: 1, ingredients: [{ food_item_id: 1, quantity: 10, unit: 'g' }] }],
+  ['PATCH', '/menus/children/1/1', { name: 'Menu Khusus', age_group: '6-8_bulan', serving_info: '1 porsi', status: 'aktif', source_menu_id: 1, ingredients: [{ food_item_id: 1, quantity: 10, unit: 'g' }] }],
+  ['POST', '/menus/children/1/exclusions', { menu_id: 1 }],
+  ['DELETE', '/menus/children/1/exclusions/1'],
   ['POST', '/food-items', { name: 'Uji', unit: 'kg', food_group: 'makanan_pokok' }],
   ['POST', '/food-items/1/prices', { price: 1000 }],
   ['PATCH', '/food-items/1', { is_active: true }],
