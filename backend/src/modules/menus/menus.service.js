@@ -36,43 +36,81 @@ function toMenu(m) {
 }
 
 function toChildMenu(m) {
-  return { ...toMenu(m), child_id: m.child_id, source_menu_id: m.source_menu_id };
+  return {
+    ...toMenu(m),
+    child_id: m.child_id,
+    source_menu_id: m.source_menu_id,
+  };
 }
 
 async function validateFoodItems(db, ingredients) {
   const ids = [...new Set(ingredients.map((i) => i.food_item_id))];
   const found = await repo.existingFoodIds(ids, db);
   const missing = ids.filter((id) => !found.includes(id));
+
   if (missing.length) {
     throw new ApiError(400, "VALIDATION_ERROR", "Data tidak valid", [
-      { field: "ingredients", message: "Ada bahan yang tidak ditemukan" },
+      {
+        field: "ingredients",
+        message: "Ada bahan yang tidak ditemukan",
+      },
     ]);
   }
 }
 
 async function getChildOrFail(user, childId) {
   const child = await childrenRepo.findById(user.posyandu_id, childId);
-  if (!child) throw new ApiError(404, "NOT_FOUND", "Data balita tidak ditemukan");
+
+  if (!child) {
+    throw new ApiError(404, "NOT_FOUND", "Data balita tidak ditemukan");
+  }
+
   return child;
 }
 
 function withSource(result, globalMenus, childMenus) {
   const globalIds = new Set(globalMenus.map((m) => m.id));
   const childById = new Map(childMenus.map((m) => [m.id, m]));
+
   const mapRec = (r) => {
     if (childById.has(r.menu.id)) {
       const cm = childById.get(r.menu.id);
-      return { ...r, menu: { ...r.menu, source: "child", child_menu_id: cm.id, source_menu_id: cm.source_menu_id, is_override: true } };
+
+      return {
+        ...r,
+        menu: {
+          ...r.menu,
+          source: "child",
+          child_menu_id: cm.id,
+          source_menu_id: cm.source_menu_id,
+          is_override: true,
+        },
+      };
     }
+
     if (globalIds.has(r.menu.id)) {
-      return { ...r, menu: { ...r.menu, source: "global", child_menu_id: null, source_menu_id: null, is_override: false } };
+      return {
+        ...r,
+        menu: {
+          ...r.menu,
+          source: "global",
+          child_menu_id: null,
+          source_menu_id: null,
+          is_override: false,
+        },
+      };
     }
+
     return r;
   };
+
   return {
     recommendations: result.recommendations.map(mapRec),
     excluded: result.excluded.map((x) => {
-      if (childById.has(x.menu.id)) return { ...x, menu: { ...x.menu, source: "child" } };
+      if (childById.has(x.menu.id)) {
+        return { ...x, menu: { ...x.menu, source: "child" } };
+      }
+
       return { ...x, menu: { ...x.menu, source: "global" } };
     }),
   };
@@ -82,7 +120,11 @@ export async function getRecommendations(user, childId, budget) {
   const child = await getChildOrFail(user, childId);
 
   const base = {
-    child: { id: child.id, name: child.name, age_months: child.age_months },
+    child: {
+      id: child.id,
+      name: child.name,
+      age_months: child.age_months,
+    },
     is_validated: MENU_VALIDATED,
     budget: budget ?? null,
     notes: GENERAL_NOTES,
@@ -96,6 +138,7 @@ export async function getRecommendations(user, childId, budget) {
   };
 
   const months = child.age_months;
+
   if (months === null) {
     return {
       ...base,
@@ -103,7 +146,9 @@ export async function getRecommendations(user, childId, budget) {
         "Tanggal lahir belum diketahui, sehingga menu sesuai usia tidak dapat ditentukan.",
     };
   }
+
   const code = ageGroupFor(months);
+
   if (!code) {
     return {
       ...base,
@@ -120,9 +165,17 @@ export async function getRecommendations(user, childId, budget) {
     repo.listExcludedMenuIds(childId),
     repo.listAllergies(childId),
   ]);
+
   const excludedSet = new Set(excludedIds);
-  const overriddenGlobal = new Set(childMenus.map((m) => m.source_menu_id).filter(Boolean));
-  const filteredGlobal = globalMenus.filter((m) => !excludedSet.has(m.id) && !overriddenGlobal.has(m.id));
+
+  const overriddenGlobal = new Set(
+    childMenus.map((m) => m.source_menu_id).filter(Boolean),
+  );
+
+  const filteredGlobal = globalMenus.filter(
+    (m) => !excludedSet.has(m.id) && !overriddenGlobal.has(m.id),
+  );
+
   const menus = [...filteredGlobal, ...childMenus];
 
   const result = recommend({
@@ -132,7 +185,9 @@ export async function getRecommendations(user, childId, budget) {
     today: todayString(),
     ageLabel: AGE_GROUPS[code].label,
   });
+
   const sourced = withSource(result, filteredGlobal, childMenus);
+
   return {
     ...base,
     age_group: code,
@@ -150,83 +205,190 @@ export async function listMenus() {
 export async function createMenu(user, input, ip) {
   const id = await withTransaction(async (db) => {
     await validateFoodItems(db, input.ingredients);
+
     const menuId = await repo.insertMenu(db, input);
     await repo.replaceIngredients(db, menuId, input.ingredients);
+
     return menuId;
   });
+
   await logAudit({
     userId: user.id,
     action: "create",
     entityType: "menu",
     entityId: id,
-    newData: { name: input.name, age_group: input.age_group, status: input.status },
+    newData: {
+      name: input.name,
+      age_group: input.age_group,
+      status: input.status,
+    },
     ip,
   });
+
   return toMenu(await repo.findById(id));
 }
 
 export async function updateMenu(user, id, input, ip) {
   const before = await repo.findById(id);
-  if (!before) throw new ApiError(404, "NOT_FOUND", "Menu tidak ditemukan");
+
+  if (!before) {
+    throw new ApiError(404, "NOT_FOUND", "Menu tidak ditemukan");
+  }
+
   await withTransaction(async (db) => {
     await validateFoodItems(db, input.ingredients);
     await repo.updateMenu(db, id, input);
     await repo.replaceIngredients(db, id, input.ingredients);
   });
+
   await logAudit({
     userId: user.id,
     action: "update",
     entityType: "menu",
     entityId: id,
-    oldData: { name: before.name, age_group: before.age_group, status: before.status },
-    newData: { name: input.name, age_group: input.age_group, status: input.status },
+    oldData: {
+      name: before.name,
+      age_group: before.age_group,
+      status: before.status,
+    },
+    newData: {
+      name: input.name,
+      age_group: input.age_group,
+      status: input.status,
+    },
     ip,
   });
+
   return toMenu(await repo.findById(id));
 }
 
 export async function listChildMenus(user, childId) {
   await getChildOrFail(user, childId);
-  const [menus, exclusions] = await Promise.all([repo.listChildMenusForManage(childId), repo.listExclusions(childId)]);
-  return { menus: menus.map(toChildMenu), exclusions };
+
+  const [menus, exclusions] = await Promise.all([
+    repo.listChildMenusForManage(childId),
+    repo.listExclusions(childId),
+  ]);
+
+  return {
+    menus: menus.map(toChildMenu),
+    exclusions,
+  };
 }
 
 export async function createChildMenu(user, childId, input, ip) {
   await getChildOrFail(user, childId);
+
   const id = await withTransaction(async (db) => {
     await validateFoodItems(db, input.ingredients);
-    const menuId = await repo.insertChildMenu(db, { ...input, child_id: childId, created_by: user.id });
+
+    const menuId = await repo.insertChildMenu(db, {
+      ...input,
+      child_id: childId,
+      created_by: user.id,
+    });
+
     await repo.replaceChildMenuIngredients(db, menuId, input.ingredients);
+
     return menuId;
   });
-  await logAudit({ userId: user.id, action: "create", entityType: "child_menu", entityId: id, newData: { child_id: childId, name: input.name, source_menu_id: input.source_menu_id }, ip });
+
+  await logAudit({
+    userId: user.id,
+    action: "create",
+    entityType: "child_menu",
+    entityId: id,
+    newData: {
+      child_id: childId,
+      name: input.name,
+      source_menu_id: input.source_menu_id,
+    },
+    ip,
+  });
+
   return toChildMenu(await repo.findChildMenuById(childId, id));
 }
 
 export async function updateChildMenu(user, childId, id, input, ip) {
   await getChildOrFail(user, childId);
+
   const before = await repo.findChildMenuById(childId, id);
-  if (!before) throw new ApiError(404, "NOT_FOUND", "Menu khusus balita tidak ditemukan");
+
+  if (!before) {
+    throw new ApiError(404, "NOT_FOUND", "Menu khusus balita tidak ditemukan");
+  }
+
   await withTransaction(async (db) => {
     await validateFoodItems(db, input.ingredients);
     await repo.updateChildMenu(db, childId, id, input);
     await repo.replaceChildMenuIngredients(db, id, input.ingredients);
   });
-  await logAudit({ userId: user.id, action: "update", entityType: "child_menu", entityId: id, oldData: { name: before.name, status: before.status }, newData: { child_id: childId, name: input.name, status: input.status }, ip });
+
+  await logAudit({
+    userId: user.id,
+    action: "update",
+    entityType: "child_menu",
+    entityId: id,
+    oldData: {
+      name: before.name,
+      status: before.status,
+    },
+    newData: {
+      child_id: childId,
+      name: input.name,
+      status: input.status,
+    },
+    ip,
+  });
+
   return toChildMenu(await repo.findChildMenuById(childId, id));
 }
 
 export async function excludeGlobalMenu(user, childId, menuId, ip) {
   await getChildOrFail(user, childId);
+
   const menu = await repo.findById(menuId);
-  if (!menu) throw new ApiError(404, "NOT_FOUND", "Menu tidak ditemukan");
-  await withTransaction((db) => repo.addExclusion(db, childId, menuId, user.id));
-  await logAudit({ userId: user.id, action: "create", entityType: "child_menu_exclusion", entityId: menuId, newData: { child_id: childId, menu_id: menuId }, ip });
-  return { child_id: childId, menu_id: menuId };
+
+  if (!menu) {
+    throw new ApiError(404, "NOT_FOUND", "Menu tidak ditemukan");
+  }
+
+  await withTransaction((db) =>
+    repo.addExclusion(db, childId, menuId, user.id),
+  );
+
+  await logAudit({
+    userId: user.id,
+    action: "create",
+    entityType: "child_menu_exclusion",
+    entityId: menuId,
+    newData: {
+      child_id: childId,
+      menu_id: menuId,
+    },
+    ip,
+  });
+
+  return {
+    child_id: childId,
+    menu_id: menuId,
+  };
 }
 
 export async function removeGlobalMenuExclusion(user, childId, menuId, ip) {
   await getChildOrFail(user, childId);
+
   await repo.removeExclusion(childId, menuId);
-  await logAudit({ userId: user.id, action: "delete", entityType: "child_menu_exclusion", entityId: menuId, oldData: { child_id: childId, menu_id: menuId }, ip });
+
+  await logAudit({
+    userId: user.id,
+    action: "delete",
+    entityType: "child_menu_exclusion",
+    entityId: menuId,
+    oldData: {
+      child_id: childId,
+      menu_id: menuId,
+    },
+    ip,
+  });
 }
