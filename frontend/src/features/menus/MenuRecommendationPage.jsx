@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { createChildMenu, excludeChildMenu, getChildMenus, getFoodItems, getRecommendations, removeChildMenuExclusion, updateChildMenu } from '../../services/menusService';
 import { getErrorMessage } from '../../utils/errors';
 import { formatDate, formatAge } from '../../utils/format';
-import { ValidationTag } from '../alerts/alertLabels';
+import { ValidationTag } from '../alerts/AlertLabels';
 import { FOOD_GROUP_LABEL, formatQty, rupiah } from './menuLabels';
 import AllergyEditor from './AllergyEditor';
 import Alert from '../../components/ui/Alert';

@@ -4,7 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import { getDashboardData } from "../../services/dashboardService";
 import { getErrorMessage } from "../../utils/errors";
 import { formatDate } from "../../utils/format";
-import { SeverityBadge, StatusBadge, ValidationTag } from "../alerts/alertLabels";
+import { SeverityBadge, StatusBadge, ValidationTag } from "../alerts/AlertLabels";
 import Alert from "../../components/ui/Alert";
 import { buttonClass } from "../../components/ui/Button";
 import Card from "../../components/ui/Card";

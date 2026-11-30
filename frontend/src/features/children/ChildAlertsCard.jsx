@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getAlerts } from '../../services/alertsService';
-import { SeverityBadge, StatusBadge, ValidationTag } from '../alerts/alertLabels';
+import { SeverityBadge, StatusBadge, ValidationTag } from '../alerts/AlertLabels';
 import Card from '../../components/ui/Card';
 
 // Menampilkan peringatan yang masih terbuka untuk anak ini. Kegagalan memuat tidak mengganggu halaman.

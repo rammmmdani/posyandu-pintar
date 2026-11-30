@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { getAlerts } from '../../services/alertsService';
 import { getErrorMessage } from '../../utils/errors';
 import { formatDate } from '../../utils/format';
-import { SeverityBadge, StatusBadge, ValidationTag } from './alertLabels';
+import { SeverityBadge, StatusBadge, ValidationTag } from './AlertLabels';
 import Alert from '../../components/ui/Alert';
 import Pagination from '../../components/ui/Pagination';
 import Select from '../../components/ui/Select';

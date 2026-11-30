@@ -5,7 +5,7 @@ import { getErrorMessage } from '../../utils/errors';
 import { formatDate, todayISO } from '../../utils/format';
 import { useOnline } from '../../hooks/useOnline';
 import { AssessmentSummary } from '../children/ChildGrowthSection';
-import { REFERRAL, SeverityBadge, StatusBadge, ValidationTag } from './alertLabels';
+import { REFERRAL, SeverityBadge, StatusBadge, ValidationTag } from './AlertLabels';
 import Alert from '../../components/ui/Alert';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
