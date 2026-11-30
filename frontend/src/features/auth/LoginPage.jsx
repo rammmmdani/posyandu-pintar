@@ -38,10 +38,12 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold text-daun-700">Posyandu Pintar</h1>
-        <p className="mt-2 text-redam">
-          Masuk dengan akun yang dibuat oleh koordinator.
-        </p>
+        <div className="mb-8 flex flex-col items-center text-center">
+          <img src="/favicon.png" alt="Posyandu Pintar" className="h-auto w-[240px] max-w-full object-contain" />
+          <p className="mt-4 text-sm text-redam">
+            Masuk dengan akun yang dibuat oleh koordinator.
+          </p>
+        </div>
 
         <form
           onSubmit={handleSubmit}

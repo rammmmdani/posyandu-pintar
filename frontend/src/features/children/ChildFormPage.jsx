@@ -210,11 +210,11 @@ export default function ChildFormPage() {
         <Card className="space-y-3">
           <h2 className="font-semibold">Data wali</h2>
           <Input label="Nama wali" name="parent_name" value={form.parent_name} onChange={onChange} error={errors.parent_name} />
-          <Input label="Nomor telepon (opsional)" name="parent_phone" type="tel" value={form.parent_phone} onChange={onChange} />
-          <Input label="Alamat (opsional)" name="address" value={form.address} onChange={onChange} />
+          <Input label="Nomor telepon" name="parent_phone" type="tel" value={form.parent_phone} onChange={onChange} />
+          <Input label="Alamat" name="address" value={form.address} onChange={onChange} />
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
-              label="RT (opsional)"
+              label="RT"
               name="rt"
               inputMode="numeric"
               autoComplete="off"
@@ -226,7 +226,7 @@ export default function ChildFormPage() {
               error={errors.rt}
             />
             <Input
-              label="RW (opsional)"
+              label="RW"
               name="rw"
               inputMode="numeric"
               autoComplete="off"

@@ -8,7 +8,6 @@ import {
   UtensilsCrossed,
   FileText,
   Settings,
-  X,
   ChefHat,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -58,17 +57,8 @@ export default function Sidebar({ open, onClose }) {
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-14 items-center justify-between border-b border-garis px-4">
-          <span className="text-base font-bold text-daun-700">
-            Posyandu Pintar
-          </span>
-          <button
-            className="rounded-lg p-2.5 lg:p-1"
-            onClick={onClose}
-            aria-label="Tutup menu"
-          >
-            <X className="h-5 w-5" />
-          </button>
+        <div className="flex h-16 items-center justify-center border-b border-garis px-4">
+          <img src="/favicon.png" alt="Posyandu Pintar" className="h-12 w-auto max-w-full object-contain" />
         </div>
 
         <nav aria-label="Menu utama" className="flex-1 overflow-y-auto p-2">
