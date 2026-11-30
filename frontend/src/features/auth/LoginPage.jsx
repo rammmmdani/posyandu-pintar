@@ -39,7 +39,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
-          <img src="/favicon.png" alt="Posyandu Pintar" className="h-auto w-[240px] max-w-full object-contain" />
+          <img src="/favicon.png" alt="Posyandu Pintar" className="h-auto w-60 max-w-full object-contain" />
           <p className="mt-4 text-sm text-redam">
             Masuk dengan akun yang dibuat oleh koordinator.
           </p>
