@@ -60,6 +60,8 @@ CREATE TABLE children (
     parent_name  TEXT        NOT NULL,
     parent_phone TEXT,
     address      TEXT,
+    rt           VARCHAR(3),
+    rw           VARCHAR(3),
     status       TEXT        NOT NULL DEFAULT 'aktif' CHECK (status IN ('aktif', 'nonaktif')),
     created_by   BIGINT      NOT NULL REFERENCES users(id),
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -69,13 +71,16 @@ CREATE TABLE children (
 );
 CREATE INDEX children_posyandu_idx ON children (posyandu_id) WHERE deleted_at IS NULL;
 CREATE INDEX children_name_idx     ON children (lower(name));
+CREATE INDEX children_rt_idx       ON children (rt) WHERE deleted_at IS NULL;
+CREATE INDEX children_rw_idx       ON children (rw) WHERE deleted_at IS NULL;
+CREATE INDEX children_rt_rw_idx    ON children (rt, rw) WHERE deleted_at IS NULL;
 
 CREATE TABLE guardian_consents (
     id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     child_id       BIGINT      NOT NULL REFERENCES children(id),
     guardian_name  TEXT        NOT NULL,
     consent_status TEXT        NOT NULL CHECK (consent_status IN ('diberikan', 'ditarik')),
-    method         TEXT        NOT NULL CHECK (method IN ('lisan', 'tertulis')),
+    method         TEXT        NOT NULL DEFAULT 'checklist' CHECK (method IN ('lisan', 'tertulis', 'checklist')),
     notice_version TEXT        NOT NULL,
     consented_at   TIMESTAMPTZ,
     withdrawn_at   TIMESTAMPTZ,
@@ -249,6 +254,40 @@ CREATE TABLE menu_ingredients (
     unit         TEXT          NOT NULL
 );
 CREATE INDEX menu_ingredients_menu_idx ON menu_ingredients (menu_id);
+
+-- Override menu per balita (Opsi B: template global + override per balita)
+CREATE TABLE child_menus (
+    id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    child_id       BIGINT      NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    source_menu_id BIGINT      REFERENCES menus(id) ON DELETE SET NULL,
+    name           TEXT        NOT NULL,
+    age_group      TEXT        NOT NULL CHECK (age_group IN ('6-8_bulan', '9-11_bulan', '12-23_bulan', '24-59_bulan')),
+    serving_info   TEXT,
+    status         TEXT        NOT NULL DEFAULT 'aktif' CHECK (status IN ('aktif', 'nonaktif')),
+    created_by     BIGINT      REFERENCES users(id),
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX child_menus_child_idx ON child_menus (child_id, status, age_group);
+
+CREATE TABLE child_menu_ingredients (
+    id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    child_menu_id  BIGINT        NOT NULL REFERENCES child_menus(id) ON DELETE CASCADE,
+    food_item_id   BIGINT        NOT NULL REFERENCES food_items(id),
+    quantity       NUMERIC(10,2) NOT NULL CHECK (quantity > 0),
+    unit           TEXT          NOT NULL
+);
+CREATE INDEX child_menu_ingredients_menu_idx ON child_menu_ingredients (child_menu_id);
+
+CREATE TABLE child_menu_exclusions (
+    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    child_id   BIGINT      NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    menu_id    BIGINT      NOT NULL REFERENCES menus(id) ON DELETE CASCADE,
+    created_by BIGINT      REFERENCES users(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (child_id, menu_id)
+);
+CREATE INDEX child_menu_exclusions_child_idx ON child_menu_exclusions (child_id);
 
 -- ---------------------------------------------------------------------
 -- 7. LAPORAN DAN AUDIT
